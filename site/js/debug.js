@@ -26,7 +26,7 @@
 
   function counts() {
     var f = 0, o = 0;
-    log.forEach(function (e) { if (e.kind === 'ok') o++; else f++; });
+    log.forEach(function (e) { if (e.kind === 'ok') o++; else if (e.kind !== 'info') f++; });
     return { fail: f, ok: o };
   }
 
@@ -38,7 +38,7 @@
 
   function line(e) {
     if (e.kind === 'ok' && !showOk) return null;
-    var color = e.kind === 'ok' ? '#7ee787' : e.kind === 'error' ? '#e3b341' : '#ff7b72';
+    var color = e.kind === 'ok' ? '#7ee787' : e.kind === 'info' ? '#79c0ff' : e.kind === 'error' ? '#e3b341' : '#ff7b72';
     var d = mk('div', (e.t / 1000).toFixed(1) + 's ' + e.kind.toUpperCase() + ' ' + e.text,
       { color: color, borderTop: '1px solid #1d2530', padding: '2px 0', wordBreak: 'break-all', whiteSpace: 'pre-wrap' });
     return d;
@@ -101,7 +101,7 @@
     window.__dbgShow = function (e) {
       var d = line(e);
       if (d) {
-        if (list.firstChild && !list.firstChild.textContent.match(/^\d/)) list.textContent = '';
+        if (list.firstChild && !/^\d/.test(list.firstChild.textContent)) list.textContent = '';
         list.appendChild(d);
         list.scrollTop = list.scrollHeight;
       }

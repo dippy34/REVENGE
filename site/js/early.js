@@ -35,6 +35,17 @@
   }
   window.__dbgAdd = add;
   function errText(e) { return e ? (e.name || 'Error') + ': ' + (e.message || e) : 'unknown error'; }
+  function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return String(u); } }
+
+  // where this page really is: a security-policy 'self' only matches this origin
+  var where = 'page ' + location.href + ' | origin ' + location.origin + ' | base ' + document.baseURI;
+  if (window.top !== window) {
+    var top = '(other site, hidden)';
+    try { top = window.top.location.href; } catch (e) { /* cross-origin */ }
+    where += ' | inside a frame, top page: ' + top;
+  }
+  if (window.opener) where += ' | opened by another tab';
+  add('info', where);
 
   // a file the page asked for that did not load (script, style, image...)
   window.addEventListener('error', function (ev) {
@@ -47,7 +58,9 @@
   }, true);
   window.addEventListener('unhandledrejection', function (ev) { add('error', 'unhandled promise failure: ' + errText(ev.reason)); });
   document.addEventListener('securitypolicyviolation', function (ev) {
-    add('fail', 'blocked by the page security policy (' + ev.violatedDirective + '): ' + (ev.blockedURI || 'inline'));
+    add('fail', 'blocked by the page security policy (' + (ev.effectiveDirective || ev.violatedDirective) + ', ' + (ev.disposition || 'enforce') + '): ' + (ev.blockedURI || 'inline') +
+      ' | page ' + ev.documentURI + (ev.sourceFile ? ' | from ' + ev.sourceFile + ':' + ev.lineNumber : '') +
+      (ev.statusCode != null ? ' | page status ' + ev.statusCode : '') + ' | policy: ' + String(ev.originalPolicy || '').replace(/.*?(connect-src[^;]*).*/, '$1'));
   });
 
   // every fetch: failures and non-OK answers are logged with the exact URL
@@ -59,11 +72,11 @@
       var method = (init && init.method) || (input && input.method) || 'GET';
       var s = Date.now();
       return f0.apply(this, arguments).then(function (res) {
-        if (!res.ok && res.type !== 'opaque') add('fail', 'fetch ' + method + ' ' + url + ' -> HTTP ' + res.status + ' (' + (Date.now() - s) + ' ms)');
+        if (!res.ok && res.type !== 'opaque') add('fail', 'fetch ' + method + ' ' + abs(url) + ' -> HTTP ' + res.status + ' (' + (Date.now() - s) + ' ms)');
         else add('ok', 'fetch ' + method + ' ' + url + ' -> ' + res.status + ' (' + (Date.now() - s) + ' ms)', ++ok);
         return res;
       }, function (err) {
-        if (!(err && err.name === 'AbortError')) add('fail', 'fetch ' + method + ' ' + url + ' -> no response after ' + (Date.now() - s) + ' ms: ' + errText(err));
+        if (!(err && err.name === 'AbortError')) add('fail', 'fetch ' + method + ' ' + abs(url) + ' -> no response after ' + (Date.now() - s) + ' ms: ' + errText(err));
         throw err;
       });
     };
