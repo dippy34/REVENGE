@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://curiovale.com https://www.curiovale.com https://631cb8a9.157-180-67-116.sslip.io https://kyriestudy.com wss:; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; frame-src 'self'; child-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<title>~/diag</title>
+<link rel="stylesheet" href="../css/diag.css">
+<script src="../js/diag.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>~/diag</h1>
+  <p class="lead">Checks every page, file, API and domain this site uses, from this device, and shows exactly which request fails and how. Nothing is sent anywhere.</p>
+  <div class="bar">
+    <button type="button" id="run">run again</button>
+    <button type="button" id="copy">copy report</button>
+    <button type="button" id="dbg">turn on page console</button>
+  </div>
+  <p class="note" id="dbg-note"></p>
+  <section id="sum" aria-live="polite"></section>
+  <section id="env"></section>
+  <section id="out"></section>
+  <textarea id="report" readonly aria-label="report text"></textarea>
+</main>
+</body>
+</html>

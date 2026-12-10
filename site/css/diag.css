@@ -1,0 +1,23 @@
+/* diag.css: the troubleshooter (diag/). Plain on purpose: it must work
+   when everything else on the site is failing. */
+html { background: #0b0d10; color: #d8dde3; font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+body { margin: 0; }
+main { max-width: 980px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20px; margin: 0 0 6px; }
+h2 { font-size: 15px; margin: 22px 0 6px; color: #9fb3c8; }
+.lead, .note { color: #8a96a3; margin: 0 0 12px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+button { font: inherit; color: #e8edf2; background: #1b2330; border: 1px solid #33445a; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+button:active { background: #263248; }
+#sum { font-size: 15px; padding: 10px 12px; border-radius: 6px; background: #141a22; margin: 10px 0; }
+#sum .bad { color: #ff7b72; } #sum .good { color: #7ee787; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 4px 6px; border-top: 1px solid #1d2530; vertical-align: top; word-break: break-all; }
+td.st { width: 3.5em; font-weight: bold; white-space: nowrap; }
+tr.ok td.st { color: #7ee787; } tr.fail td.st { color: #ff7b72; } tr.warn td.st { color: #e3b341; } tr.wait td.st { color: #8a96a3; }
+tr.fail td { background: #2a1414; } tr.warn td { background: #2a2414; }
+td.ms { width: 5em; text-align: right; color: #8a96a3; white-space: nowrap; }
+.why { color: #ffa198; display: block; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+dt { color: #8a96a3; } dd { margin: 0; word-break: break-all; }
+#report { width: 100%; height: 12em; margin-top: 20px; background: #0f1318; color: #c9d1d9; border: 1px solid #33445a; font: 12px/1.4 ui-monospace, Menlo, monospace; }

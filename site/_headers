@@ -62,6 +62,41 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
 
+# diag/ is the troubleshooter (js/diag.js). Its connect-src lists the site's
+# own addresses so it can tell which of them this device can reach; each one
+# answers /diag/ping.json, which any origin may read (CORS and CORP below).
+/diag/
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://curiovale.com https://www.curiovale.com https://631cb8a9.157-180-67-116.sslip.io https://kyriestudy.com wss:; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; frame-src 'self'; child-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
+  Permissions-Policy: clipboard-write=(self), camera=(), microphone=(), geolocation=()
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+/diag/index.html
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://curiovale.com https://www.curiovale.com https://631cb8a9.157-180-67-116.sslip.io https://kyriestudy.com wss:; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; frame-src 'self'; child-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
+  Permissions-Policy: clipboard-write=(self), camera=(), microphone=(), geolocation=()
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+/diag/ping.json
+  Content-Security-Policy: default-src 'none'
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Cross-Origin-Resource-Policy: cross-origin
+
 # ghost/ is the hidden AI page (server/ai.mjs streams its replies from this origin).
 # Its img-src also allows data:, for the thumbnails of images you attach (they are
 # made in the page from your own file; nothing is fetched).

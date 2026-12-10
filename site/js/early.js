@@ -12,6 +12,97 @@
    frame comes from a tab that had it), and never when storage is blocked,
    which could not remember it and would loop. This page hides itself
    until the cover takes over, and hit.js does not count it. */
+/* Page console (js/debug.js), off unless switched on at diag/ or with
+   ?debug in the address (?nodebug switches it off). The hooks go in here,
+   before any other script runs, so no failed file, request or error is
+   missed; debug.js only draws the log. */
+(function () {
+  'use strict';
+  var on = false;
+  try {
+    if (/[?&]nodebug(?:[=&#]|$)/.test(location.search)) localStorage.removeItem('dbg');
+    else if (/[?&]debug(?:[=&#]|$)/.test(location.search)) localStorage.setItem('dbg', '1');
+    on = localStorage.getItem('dbg') === '1';
+  } catch (e) { on = /[?&]debug(?:[=&#]|$)/.test(location.search); }
+  if (!on) return;
+
+  var log = window.__dbg = [];
+  var t0 = Date.now();
+  function add(kind, text) {
+    var e = { t: Date.now() - t0, kind: kind, text: text };
+    log.push(e);
+    if (window.__dbgShow) window.__dbgShow(e);
+  }
+  window.__dbgAdd = add;
+  function errText(e) { return e ? (e.name || 'Error') + ': ' + (e.message || e) : 'unknown error'; }
+
+  // a file the page asked for that did not load (script, style, image...)
+  window.addEventListener('error', function (ev) {
+    var t = ev.target;
+    if (t && t !== window && t.tagName) {
+      add('fail', 'file did not load: <' + t.tagName.toLowerCase() + '> ' + (t.currentSrc || t.src || t.href || '(no address)'));
+    } else {
+      add('error', 'script error: ' + (ev.message || 'unknown') + (ev.filename ? ' at ' + ev.filename + ':' + ev.lineno + ':' + ev.colno : ''));
+    }
+  }, true);
+  window.addEventListener('unhandledrejection', function (ev) { add('error', 'unhandled promise failure: ' + errText(ev.reason)); });
+  document.addEventListener('securitypolicyviolation', function (ev) {
+    add('fail', 'blocked by the page security policy (' + ev.violatedDirective + '): ' + (ev.blockedURI || 'inline'));
+  });
+
+  // every fetch: failures and non-OK answers are logged with the exact URL
+  var ok = 0;
+  if (window.fetch) {
+    var f0 = window.fetch;
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || String(input);
+      var method = (init && init.method) || (input && input.method) || 'GET';
+      var s = Date.now();
+      return f0.apply(this, arguments).then(function (res) {
+        if (!res.ok && res.type !== 'opaque') add('fail', 'fetch ' + method + ' ' + url + ' -> HTTP ' + res.status + ' (' + (Date.now() - s) + ' ms)');
+        else add('ok', 'fetch ' + method + ' ' + url + ' -> ' + res.status + ' (' + (Date.now() - s) + ' ms)', ++ok);
+        return res;
+      }, function (err) {
+        if (!(err && err.name === 'AbortError')) add('fail', 'fetch ' + method + ' ' + url + ' -> no response after ' + (Date.now() - s) + ' ms: ' + errText(err));
+        throw err;
+      });
+    };
+  }
+  if (window.XMLHttpRequest) {
+    var X = XMLHttpRequest.prototype, open0 = X.open, send0 = X.send;
+    X.open = function (m, u) { this.__d = { m: m, u: u }; return open0.apply(this, arguments); };
+    X.send = function () {
+      var x = this, d = x.__d || {}, s = Date.now();
+      x.addEventListener('loadend', function () {
+        if (x.status === 0) add('fail', 'xhr ' + d.m + ' ' + d.u + ' -> no response after ' + (Date.now() - s) + ' ms');
+        else if (x.status >= 400) add('fail', 'xhr ' + d.m + ' ' + d.u + ' -> HTTP ' + x.status);
+        else add('ok', 'xhr ' + d.m + ' ' + d.u + ' -> ' + x.status);
+      });
+      return send0.apply(this, arguments);
+    };
+  }
+  if (window.WebSocket) {
+    var W = window.WebSocket;
+    var Wrap = function (url, p) {
+      var ws = p === undefined ? new W(url) : new W(url, p), opened = false, s = Date.now();
+      ws.addEventListener('open', function () { opened = true; add('ok', 'websocket opened ' + url); });
+      ws.addEventListener('close', function (ev) {
+        if (!opened) add('fail', 'websocket ' + url + ' refused after ' + (Date.now() - s) + ' ms, code ' + ev.code + (ev.reason ? ' ' + ev.reason : ''));
+        else if (ev.code !== 1000 && ev.code !== 1005) add('fail', 'websocket ' + url + ' dropped, code ' + ev.code + (ev.reason ? ' ' + ev.reason : ''));
+      });
+      return ws;
+    };
+    Wrap.prototype = W.prototype;
+    ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(function (k) { Wrap[k] = W[k]; });
+    window.WebSocket = Wrap;
+  }
+
+  var me = document.currentScript && document.currentScript.src;
+  var sc = document.createElement('script');
+  sc.src = me ? me.replace(/early\.js(\?.*)?$/, 'debug.js') : '/js/debug.js';
+  document.head.appendChild(sc);
+})();
+
 (function () {
   'use strict';
 
