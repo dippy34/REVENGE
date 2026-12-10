@@ -66,7 +66,7 @@
 # own addresses so it can tell which of them this device can reach; each one
 # answers /diag/ping.json, which any origin may read (CORS and CORP below).
 /diag/
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://curiovale.com https://www.curiovale.com https://631cb8a9.157-180-67-116.sslip.io https://kyriestudy.com wss:; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; frame-src 'self'; child-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://curiovale.com https://www.curiovale.com https://631cb8a9.157-180-67-116.sslip.io wss:; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; frame-src 'self'; child-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
   Permissions-Policy: clipboard-write=(self), camera=(), microphone=(), geolocation=()
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow, noarchive
@@ -77,7 +77,7 @@
   Cross-Origin-Resource-Policy: same-origin
 
 /diag/index.html
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://curiovale.com https://www.curiovale.com https://631cb8a9.157-180-67-116.sslip.io https://kyriestudy.com wss:; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; frame-src 'self'; child-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://curiovale.com https://www.curiovale.com https://631cb8a9.157-180-67-116.sslip.io wss:; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; frame-src 'self'; child-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
   Permissions-Policy: clipboard-write=(self), camera=(), microphone=(), geolocation=()
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow, noarchive

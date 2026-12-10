@@ -16,8 +16,7 @@
   var HOSTS = [
     'curiovale.com',
     'www.curiovale.com',
-    '631cb8a9.157-180-67-116.sslip.io',
-    'kyriestudy.com'
+    '631cb8a9.157-180-67-116.sslip.io'
   ];
   var PAGES = ['/', '/cover/', '/youtube/', '/games/', '/proxy/', '/proxy/media/',
     '/music/', '/chat/', '/ghost/', '/stats/', '/rx/'];
